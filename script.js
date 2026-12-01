@@ -3,13 +3,18 @@ const buttons = document.querySelectorAll('.buttons button');
 
 let firstNumber = null;
 let operator = null;
+let calculationFinished = false;
 
 buttons.forEach(button => {
     button.addEventListener('click', () => {
         const value = button.textContent;
-        if (!isNaN(value)){
-            if (display.value === "0"){
+        if (display.value == "Error" && isNaN(value) && value != "AC"){
+            return;
+
+        } else if (!isNaN(value)){
+            if (display.value === "0" || display.value === "Error" || calculationFinished) {
                 display.value = value;
+                calculationFinished = false;
             } else {
                 display.value += value;
             }
@@ -18,8 +23,14 @@ buttons.forEach(button => {
             display.value = "0";
             firstNumber = null;
             operator = null;
+            calculationFinished = false;
 
         } else if (value === ".") {
+            if (!display.value.includes(".")) {
+                display.value += ".";
+                calculationFinished = false;
+            }
+
             if (!display.value.includes(".")) {
                 display.value += ".";
             }
@@ -34,6 +45,7 @@ buttons.forEach(button => {
             firstNumber = Number(display.value);
             operator = value;
             display.value = "0";
+            calculationFinished = false;
 
         } else if (value === "=") {
             if (operator && firstNumber !== null) {
@@ -47,12 +59,23 @@ buttons.forEach(button => {
                 } else if (operator === "*") {
                     result = firstNumber * secondNumber;
                 } else if (operator === "/") {
-                    result = firstNumber / secondNumber;
+                    if (secondNumber === 0) {
+                        result = "Error";
+                    } else {
+                        result = firstNumber / secondNumber;
+                    }
                 }
 
-                display.value = result;
+                if (result === "Error" || !Number.isFinite(result)) {
+                    display.value = "Error";
+                } else {
+                    display.value = Number(result.toPrecision(12));
+                }
+
                 firstNumber = null;
                 operator = null;
+                calculationFinished = true;
+
             }
         }
     });
