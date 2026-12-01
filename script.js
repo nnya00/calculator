@@ -23,6 +23,12 @@ buttons.forEach(button => {
             if (!display.value.includes(".")) {
                 display.value += ".";
             }
+            
+        } else if (value === "%") {
+            display.value = Number(display.value) / 100;
+
+        } else if (value === "+/-") {
+            display.value = Number(display.value) * -1;
 
         } else if (value === "+" || value === "-" || value === "*" || value === "/") {
             firstNumber = Number(display.value);
