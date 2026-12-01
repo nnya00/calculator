@@ -1,6 +1,9 @@
 const display = document.getElementById('display');
 const buttons = document.querySelectorAll('.buttons button');
 
+let firstNumber = null;
+let operator = null;
+
 buttons.forEach(button => {
     button.addEventListener('click', () => {
         const value = button.textContent;
@@ -10,11 +13,40 @@ buttons.forEach(button => {
             } else {
                 display.value += value;
             }
+
         } else if (value === "AC") {
             display.value = "0";
+            firstNumber = null;
+            operator = null;
+
         } else if (value === ".") {
             if (!display.value.includes(".")) {
                 display.value += ".";
+            }
+
+        } else if (value === "+" || value === "-" || value === "*" || value === "/") {
+            firstNumber = Number(display.value);
+            operator = value;
+            display.value = "0";
+
+        } else if (value === "=") {
+            if (operator && firstNumber !== null) {
+                let secondNumber = Number(display.value);
+                let result;
+
+                if (operator === "+") {
+                    result = firstNumber + secondNumber;
+                } else if (operator === "-") {
+                    result = firstNumber - secondNumber;
+                } else if (operator === "*") {
+                    result = firstNumber * secondNumber;
+                } else if (operator === "/") {
+                    result = firstNumber / secondNumber;
+                }
+
+                display.value = result;
+                firstNumber = null;
+                operator = null;
             }
         }
     });
